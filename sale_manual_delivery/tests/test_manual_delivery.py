@@ -8,11 +8,10 @@ from odoo.exceptions import UserError
 from odoo.tests import users
 
 from odoo.addons.delivery.tests.common import DeliveryCommon
-from odoo.addons.sale.tests.common import SaleCommon
 from odoo.addons.stock.tests.common import TestStockCommon
 
 
-class TestSaleStock(SaleCommon, DeliveryCommon, TestStockCommon):
+class TestSaleStock(DeliveryCommon, TestStockCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
