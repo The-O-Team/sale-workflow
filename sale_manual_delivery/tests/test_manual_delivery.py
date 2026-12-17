@@ -56,6 +56,9 @@ class TestSaleStock(DeliveryCommon, TestStockCommon):
             cls.product, cls.stock_location, 100
         )
         cls.sale_user.group_ids += cls.env.ref("stock.group_stock_user")
+        # 20.0 TestStockCommon runs the tests in its own company
+        cls.sale_user.company_ids |= cls.company
+        cls.sale_user.company_id = cls.company
 
     def _manual_delivery_wizard(self, records, vals=None):
         if not vals:
