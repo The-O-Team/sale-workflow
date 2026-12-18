@@ -42,7 +42,7 @@ class SalePackagingDefaultCase(ProductCommon):
             }
         )
 
-        if has_sales_field:
+        if has_sales_field:  # pragma: no cover
             cls.big_box.sales = True
             cls.dozen.sales = True
             cls.small_box.sales = True
