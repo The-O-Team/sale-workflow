@@ -28,7 +28,7 @@ from (select sol.id, sum(
         sm.origin_returned_move_id is not null and sm.to_refund
         )) then
             ROUND(
-                ((sm.product_uom_qty / sm_product_uom.factor) * sol_product_uom.factor),
+                ((sm.product_uom_qty * sm_product_uom.factor) / sol_product_uom.factor),
                 SCALE(%s)
                 )
         when (
@@ -36,7 +36,7 @@ from (select sol.id, sum(
         and sm.to_refund
         ) then
         ROUND(
-                ((sm.product_uom_qty / sm_product_uom.factor) * sol_product_uom.factor),
+                ((sm.product_uom_qty * sm_product_uom.factor) / sol_product_uom.factor),
                 SCALE(%s)
                 ) * -1
         else 0

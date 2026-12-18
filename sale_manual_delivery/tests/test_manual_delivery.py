@@ -8,6 +8,8 @@ from odoo.tests import users
 from odoo.addons.delivery.tests.common import DeliveryCommon
 from odoo.addons.stock.tests.common import TestStockCommon
 
+from ..hook import pre_init_hook
+
 
 class TestSaleStock(DeliveryCommon, TestStockCommon):
     _test_user_groups = None
@@ -402,3 +404,34 @@ class TestSaleStock(DeliveryCommon, TestStockCommon):
             2,
             "The first picking should be re-used",
         )
+
+    def test_06_pre_init_hook_uom(self):
+        """The install hook gives qty_procured in the unit of the order line"""
+        order = self._create_order(
+            order_line_vals=[
+                Command.create(
+                    {
+                        "product_id": self.product.id,
+                        "product_uom_qty": 2,
+                        "product_uom_id": self.uom_dozen.id,
+                    }
+                )
+            ]
+        )
+        order.action_confirm()
+        line = order.order_line
+        wizard = self._manual_delivery_wizard(order)
+        wizard.line_ids.write({"quantity": 1.0})
+        wizard.confirm()
+        self.assertEqual(line.move_ids.product_uom_qty, 12)
+        self.assertEqual(line.qty_procured, 1)
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE sale_order_line SET qty_procured = NULL, qty_to_procure = NULL"
+            " WHERE id = %s",
+            (line.id,),
+        )
+        line.invalidate_recordset(["qty_procured", "qty_to_procure"])
+        pre_init_hook(self.env)
+        self.assertEqual(line.qty_procured, 1)
+        self.assertEqual(line.qty_to_procure, 1)
